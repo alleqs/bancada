@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Bancada.Client/Bancada.Client.fsproj" />
+  </Folder>
+</Solution>
