@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Tileset do jogo. Cada symbol e' desenhado numa casa unitaria.
+       Cores via var(): o seletor CSS da pagina nao enxerga dentro de um
+       use, mas variaveis CSS e propriedades herdadas atravessam. Quem define
+       a variavel cor e' o tema.css, pela classe do item.
+       ATENCAO: comentario XML nao pode conter dois hifens seguidos; se
+       contiver, o arquivo inteiro e' descartado em silencio (bbox 0x0). -->
+  <symbol id="quadrado" viewBox="0 0 1 1">
+    <rect x=".05" y=".05" width=".9" height=".9" rx=".15" fill="var(--cor, gold)"/>
+  </symbol>
+  <symbol id="tijolo" viewBox="0 0 1 1">
+    <rect width="1" height="1" fill="var(--cor, gray)"/>
+    <path d="M0 .5H1M.5 0V.5M.25 .5V1M.75 .5V1" stroke="#0006" stroke-width=".06"/>
+  </symbol>
+</svg>

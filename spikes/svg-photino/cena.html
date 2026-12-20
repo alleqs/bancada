@@ -1,0 +1,127 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  /* so o esqueleto; cores e estilos "macro" vem do tema.css do script */
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  svg  { width: 100%; height: 100%; display: block; }
+</style>
+</head>
+<body>
+<svg id="cena" viewBox="0 0 10 1" preserveAspectRatio="xMidYMid meet">
+  <defs id="defs"></defs>
+  <g id="itens"></g>
+</svg>
+<script>
+// Contrato init / apply / onEvent (charting/CLAUDE.md). Esta camada NAO guarda
+// estado de dominio: tudo aqui e' reconstruivel do ultimo init + ultimo apply,
+// que o host reenvia quando a pagina recarrega.
+//
+// Pagina servida por app://localhost/ (nao LoadRawString): <use> externo so
+// carrega da MESMA origem, e pagina de LoadRawString e' about:, sem origem.
+const NS = 'http://www.w3.org/2000/svg';
+const cena = document.getElementById('cena');
+const defs = document.getElementById('defs');
+const itens = document.getElementById('itens');
+const nos = new Map();             // chave -> <use>; ponteiros guardados
+
+let sprite = null;                 // arquivo de simbolos, relativo a assets/
+// quebra de cache: ?v=N muda a URL. Comecam no relogio, NAO em 0: apos um
+// reload da pagina, ?v=0 de novo seria servido do cache do WebKit (medido:
+// voltava o sprite e o tema da primeira carga)
+let spriteV = Date.now(), cssV = spriteV;
+
+// simbolo inline (init) vence o do arquivo: e' a sobrescrita pelo fsi
+const hrefDe = s =>
+  defs.querySelector(`symbol[id="${s}"]`) || !sprite ? '#' + s
+                                                     : `assets/${sprite}?v=${spriteV}#${s}`;
+
+const reapontar = () => { for (const u of nos.values()) u.setAttribute('href', hrefDe(u.dataset.s)); };
+
+const recarregarCss = () => {
+  cssV++;
+  for (const l of document.querySelectorAll('link[data-tema]'))
+    l.href = `assets/${l.dataset.tema}?v=${cssV}`;    // troca o link: nada de reload
+};
+
+function init(m) {
+  if (m.viewBox) cena.setAttribute('viewBox', m.viewBox);
+  sprite = m.sprite || null;
+  // folhas de estilo do script: recria os <link> so se a lista mudou
+  const atuais = [...document.querySelectorAll('link[data-tema]')].map(l => l.dataset.tema);
+  if (JSON.stringify(atuais) !== JSON.stringify(m.css || [])) {
+    document.querySelectorAll('link[data-tema]').forEach(l => l.remove());
+    for (const f of m.css || []) {
+      const l = document.createElement('link');
+      l.rel = 'stylesheet'; l.dataset.tema = f; l.href = `assets/${f}?v=${cssV}`;
+      document.head.appendChild(l);
+    }
+  }
+  // simbolos inline: substitui o conjunto inteiro (init e' a declaracao completa)
+  defs.replaceChildren();
+  for (const s of m.simbolos || []) {
+    const el = document.createElementNS(NS, 'symbol');
+    el.id = s.id; el.setAttribute('viewBox', '0 0 1 1'); el.innerHTML = s.svg;
+    defs.appendChild(el);
+  }
+  reapontar();
+}
+
+// apply: lista COMPLETA dos itens visiveis, com chave; diff por chave.
+// Cada apply e' autossuficiente: descartar um (conflation) nao corrompe a cena.
+function aplicar(m) {
+  const vistos = new Set();
+  for (const it of m.itens) {
+    let u = nos.get(it.k);
+    if (!u) {
+      u = document.createElementNS(NS, 'use');
+      u.setAttribute('width', 1); u.setAttribute('height', 1);
+      itens.appendChild(u); nos.set(it.k, u);
+    }
+    if (u.dataset.s !== it.s) { u.dataset.s = it.s; u.setAttribute('href', hrefDe(it.s)); }
+    u.setAttribute('class', it.c || '');                       // estilo vem do tema.css
+    u.style.transform = `translate(${it.x}px, ${it.y}px)`;     // px = unidade do viewBox
+    vistos.add(it.k);
+  }
+  for (const [k, u] of nos) if (!vistos.has(k)) { u.remove(); nos.delete(k); }
+}
+
+// conflation no ritmo do compositor: so o ultimo apply, no proximo frame
+let pendente = null;
+function apply(m) {
+  if (pendente === null) requestAnimationFrame(() => { aplicar(pendente); pendente = null; });
+  pendente = m;
+}
+
+const envia = o => window.external.sendMessage(JSON.stringify(o));
+
+// onEvent: evento BRUTO; o JS nao sabe o que uma seta significa no jogo
+document.addEventListener('keydown', e => { envia({ t: 'tecla', k: e.key }); e.preventDefault(); });
+
+// diagnostico, fora do contrato: a cena viva como o WebKit a tem agora
+function sonda() {
+  envia({ t: 'sonda', svg: cena.outerHTML,
+          usos: [...nos.values()].map(u => {
+            const b = u.getBBox();             // 0x0 = simbolo nao carregou
+            return { href: u.getAttribute('href'), classe: u.getAttribute('class'),
+                     bbox: `${b.width}x${b.height}`,
+                     cor: getComputedStyle(u).getPropertyValue('--cor').trim() };
+          }) });
+}
+
+window.external.receiveMessage(s => {
+  const m = JSON.parse(s);
+  switch (m.t) {
+    case 'init':             init(m); break;
+    case 'apply':            apply(m); break;
+    case 'recarrega-css':    recarregarCss(); break;
+    case 'recarrega-sprite': spriteV++; reapontar(); break;
+    case 'sonda':            setTimeout(sonda, 300); break;   // da tempo ao fetch/estilo
+  }
+});
+
+envia({ t: 'pronto' });       // o host responde reenviando ultimo init + apply
+</script>
+</body>
+</html>

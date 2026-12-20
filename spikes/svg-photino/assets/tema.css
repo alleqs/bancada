@@ -1,0 +1,12 @@
+/* Estilos "macro" do jogo. Salvar este arquivo com a janela aberta troca so o
+   <link>: a cena e as transicoes em andamento continuam. */
+
+body { background: #111; }
+
+/* a transicao e' o motivo de usar webview: o host interpola entre dois apply */
+use  { transition: transform 120ms linear; }
+
+/* paleta: o script diz a classe, o tema diz a cor */
+.ouro     { --cor: gold; }
+.tomate   { --cor: tomato; }
+.parede   { --cor: #777; }

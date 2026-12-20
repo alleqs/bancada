@@ -42,6 +42,21 @@ Contrato completo (`Slot`, `ParaBancada`, `DaBancada`) em
 `src/Bancada.Client/Bancada.fs`, linhas 31-47; `apply`/`onEvent` a partir da
 linha 206. `host/App.fsx` é o outro lado (a janela).
 
+## Exemplos
+
+- `examples/minimo.fsx` — o menor uso possível: um `mutable`, `apply` e
+  `onEvent`, sem motor. Mostra a integração, não serve de base para crescer.
+- `examples/teste-bancada.fsx` — o mesmo quadrado com Elmish (MVU), que é a
+  forma de usar a Bancada num jogo de verdade.
+
+## Spikes
+
+- `spikes/svg-photino/` — **segundo host**, em Photino: cena SVG com
+  `<symbol>`/`<use>`, tileset em `sprite.svg` e estilos em `tema.css` (ambos do
+  script), transições CSS e hot reload de tema, sprite e página sem perder
+  estado. Validado, ainda fora do pacote (JSON por linha). Ver o `README.md` de
+  lá, inclusive as armadilhas e o caminho para entrar no protocolo como `0.2.0`.
+
 ## O que o código não deixa óbvio
 
 - **Só `Image` é desenhado hoje.** `Table` e `Text` trafegam no protocolo, mas
