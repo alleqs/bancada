@@ -199,7 +199,7 @@ let private ensureConnected () : bool =
                 if everConnected then
                     false
                 else
-                    failwithf "Bancada nao encontrada em 127.0.0.1:%d — abra-a primeiro: dotnet fsi bancada/App.fsx (porta configuravel via BANCADA_PORT)" PORT)
+                    failwithf "Bancada nao encontrada em 127.0.0.1:%d — abra-a primeiro: dotnet fsi host/App.fsx, na raiz do repo Bancada (porta configuravel via BANCADA_PORT)" PORT)
 
 /// Manda um ParaBancada (tipicamente um Frame). Analogo ao `send` do
 /// GnuplotDisplay.

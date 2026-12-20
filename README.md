@@ -11,8 +11,11 @@ sua própria view e a Bancada sai de cena.
 ## Rodar
 
 ```
-dotnet fsi bancada/App.fsx        # BANCADA_PORT troca a porta (padrão 5577)
+dotnet fsi host/App.fsx           # BANCADA_PORT troca a porta (padrão 5577)
 ```
+
+O `host/App.fsx` consome o pacote `Bancada.Client` como qualquer script, então
+o feed local precisa estar empacotado e registrado (ver `DevOps.md`).
 
 A Bancada abre e escuta. Ela nunca lança o script — é ele quem conecta, de
 dentro da sua própria sessão fsi.
@@ -20,7 +23,7 @@ dentro da sua própria sessão fsi.
 ## Consumir de um script
 
 ```fsharp
-#load "bancada/Bancada.fsx"
+#r "nuget: Bancada.Client, 0.1.1"   // sempre com versão fixa
 open Bancada
 
 // primeiro Frame com um nome novo cria o widget na janela
@@ -32,9 +35,12 @@ let sub = Bancada.onEvent (function
     | _ -> ())
 ```
 
-Contrato completo (`Slot`, `ParaBancada`, `DaBancada`) em `bancada/Bancada.fsx`
-linhas 31-47; `apply`/`onEvent` a partir da linha 206. `bancada/App.fsx` é o
-outro lado (a janela).
+Se a fonte `bancada-local` não estiver registrada na máquina, acrescente antes
+do `#r` um `#i "nuget: /caminho/absoluto/para/Bancada/local-feed"`.
+
+Contrato completo (`Slot`, `ParaBancada`, `DaBancada`) em
+`src/Bancada.Client/Bancada.fs`, linhas 31-47; `apply`/`onEvent` a partir da
+linha 206. `host/App.fsx` é o outro lado (a janela).
 
 ## O que o código não deixa óbvio
 

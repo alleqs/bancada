@@ -1,4 +1,4 @@
-#r "nuget: Bancada.Client, 0.1.0"
+#r "nuget: Bancada.Client, 0.1.1"
 #r "nuget: Eto.Forms"
 #r "nuget: Eto.Platform.Gtk"
 #load "Bmp.fsx"
