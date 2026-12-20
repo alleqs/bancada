@@ -57,6 +57,13 @@ linha 206. `host/App.fsx` é o outro lado (a janela).
   estado. Validado, ainda fora do pacote (JSON por linha). Ver o `README.md` de
   lá, inclusive as armadilhas e o caminho para entrar no protocolo como `0.2.0`.
 
+## Documentos
+
+- `docs/hosts-e-projetos.md` — comparação de usabilidade entre os dois hosts
+  (Eto/BMP e Photino/SVG), o que cada um pode virar como engine 2D para
+  praticar RDD, e ideias de projeto com o motor MVU indicado (Elmish,
+  SafeAgent, FRP, AsyncSeq).
+
 ## O que o código não deixa óbvio
 
 - **Só `Image` é desenhado hoje.** `Table` e `Text` trafegam no protocolo, mas
