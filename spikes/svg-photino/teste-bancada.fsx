@@ -76,7 +76,7 @@ let paredes =
 // Mare: o bloco boia e tudo abaixo dele e' fluido (superficie, corpo). O nivel
 // sai do `y` do estado. `mutable`: troque por ALT+ENTER e aperte uma seta —
 //     fluido <- "lava-topo", "lava"
-let mutable fluido = "ondas", "ondas"
+let mutable fluido = "lava-topo", "lava"
 
 let mar y =
     [ for r in y + 1 .. ROWS - 2 do
@@ -97,6 +97,14 @@ Program.mkProgram
         onEvent dispatch ])
 |> Program.run
 
+
+type Dir = Neuter | Left | Right
+
+type PersonMovState = 
+    | Walk of Dir
+    | Jump of Dir
+    | LongJump of Dir
+
 // Modo script segura o processo; em sessao interativa nada bloqueia (RDD).
 // Checagem simples de "rodando como script": basta aqui porque este arquivo
 // nunca e' carregado por outro. (O repo rdd tem a versao completa,
@@ -107,3 +115,5 @@ let ehModoScript =
 
 if ehModoScript then
     (new Threading.ManualResetEventSlim false).Wait()
+
+
