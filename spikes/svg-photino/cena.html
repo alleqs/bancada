@@ -9,35 +9,52 @@
 </style>
 </head>
 <body>
-<svg id="cena" viewBox="0 0 10 1" preserveAspectRatio="xMidYMid meet">
-  <defs id="defs"></defs>
-  <g id="itens"></g>
+<!-- ids com prefixo: os simbolos do script entram neste mesmo documento.
+     inline ANTES do sprite: com id repetido, vale o primeiro do documento -->
+<svg id="bancada-cena" viewBox="0 0 10 1" preserveAspectRatio="xMidYMid meet">
+  <defs><g id="bancada-inline"></g><g id="bancada-sprite"></g></defs>
+  <g id="bancada-itens"></g>
 </svg>
 <script>
 // Contrato init / apply / onEvent (charting/CLAUDE.md). Esta camada NAO guarda
 // estado de dominio: tudo aqui e' reconstruivel do ultimo init + ultimo apply,
 // que o host reenvia quando a pagina recarrega.
 //
-// Pagina servida por app://localhost/ (nao LoadRawString): <use> externo so
-// carrega da MESMA origem, e pagina de LoadRawString e' about:, sem origem.
+// O sprite.svg e' EMBUTIDO no <defs>, e os <use> apontam para #id local: num
+// <use> de arquivo externo o WebKitGTK nao pinta url(#...), ou seja, pattern e
+// gradiente ficam vazios mesmo com cor fixa (medido).
+//
+// Pagina servida por app://localhost/ (nao LoadRawString, que a deixa sem
+// origem): e' o que permite buscar assets/ por caminho relativo.
 const NS = 'http://www.w3.org/2000/svg';
-const cena = document.getElementById('cena');
-const defs = document.getElementById('defs');
-const itens = document.getElementById('itens');
+const cena = document.getElementById('bancada-cena');
+const inline = document.getElementById('bancada-inline');
+const embutido = document.getElementById('bancada-sprite');
+const itens = document.getElementById('bancada-itens');
 const nos = new Map();             // chave -> <use>; ponteiros guardados
 
-let sprite = null;                 // arquivo de simbolos, relativo a assets/
+let sprite = null, pasta = null;   // arquivo de simbolos e a pasta de onde ele vem
 // quebra de cache: ?v=N muda a URL. Comecam no relogio, NAO em 0: apos um
 // reload da pagina, ?v=0 de novo seria servido do cache do WebKit (medido:
 // voltava o sprite e o tema da primeira carga)
 let spriteV = Date.now(), cssV = spriteV;
 
-// simbolo inline (init) vence o do arquivo: e' a sobrescrita pelo fsi
-const hrefDe = s =>
-  defs.querySelector(`symbol[id="${s}"]`) || !sprite ? '#' + s
-                                                     : `assets/${sprite}?v=${spriteV}#${s}`;
+const envia = o => window.external.sendMessage(JSON.stringify(o));
 
-const reapontar = () => { for (const u of nos.values()) u.setAttribute('href', hrefDe(u.dataset.s)); };
+// Busca o sprite e troca o conteudo embutido; os <use> nao mudam. Arquivo
+// invalido: avisa no terminal do host e mantem os simbolos anteriores.
+async function embutirSprite() {
+  const v = ++spriteV;
+  if (!sprite) { embutido.replaceChildren(); return; }
+  try {
+    const texto = await (await fetch(`assets/${sprite}?v=${v}`)).text();
+    if (v !== spriteV) return;                        // chegou um pedido mais novo
+    const doc = new DOMParser().parseFromString(texto, 'image/svg+xml');
+    const erro = doc.querySelector('parsererror');
+    if (erro) throw new Error(erro.textContent.trim());
+    embutido.replaceChildren(...doc.documentElement.childNodes);
+  } catch (e) { envia({ t: 'erro', msg: `${sprite}: ${e.message}` }); }
+}
 
 const recarregarCss = () => {
   cssV++;
@@ -47,7 +64,10 @@ const recarregarCss = () => {
 
 function init(m) {
   if (m.viewBox) cena.setAttribute('viewBox', m.viewBox);
-  sprite = m.sprite || null;
+  if (sprite !== (m.sprite || null) || pasta !== m.assets) {   // so busca se mudou
+    sprite = m.sprite || null; pasta = m.assets;
+    embutirSprite();
+  }
   // folhas de estilo do script: recria os <link> so se a lista mudou
   const atuais = [...document.querySelectorAll('link[data-tema]')].map(l => l.dataset.tema);
   if (JSON.stringify(atuais) !== JSON.stringify(m.css || [])) {
@@ -59,13 +79,12 @@ function init(m) {
     }
   }
   // simbolos inline: substitui o conjunto inteiro (init e' a declaracao completa)
-  defs.replaceChildren();
+  inline.replaceChildren();
   for (const s of m.simbolos || []) {
     const el = document.createElementNS(NS, 'symbol');
     el.id = s.id; el.setAttribute('viewBox', '0 0 1 1'); el.innerHTML = s.svg;
-    defs.appendChild(el);
+    inline.appendChild(el);
   }
-  reapontar();
 }
 
 // apply: lista COMPLETA dos itens visiveis, com chave; diff por chave.
@@ -79,7 +98,8 @@ function aplicar(m) {
       u.setAttribute('width', 1); u.setAttribute('height', 1);
       itens.appendChild(u); nos.set(it.k, u);
     }
-    if (u.dataset.s !== it.s) { u.dataset.s = it.s; u.setAttribute('href', hrefDe(it.s)); }
+    const href = '#' + it.s;
+    if (u.getAttribute('href') !== href) u.setAttribute('href', href);
     u.setAttribute('class', it.c || '');                       // estilo vem do tema.css
     u.style.transform = `translate(${it.x}px, ${it.y}px)`;     // px = unidade do viewBox
     vistos.add(it.k);
@@ -93,8 +113,6 @@ function apply(m) {
   if (pendente === null) requestAnimationFrame(() => { aplicar(pendente); pendente = null; });
   pendente = m;
 }
-
-const envia = o => window.external.sendMessage(JSON.stringify(o));
 
 // onEvent: evento BRUTO; o JS nao sabe o que uma seta significa no jogo
 document.addEventListener('keydown', e => { envia({ t: 'tecla', k: e.key }); e.preventDefault(); });
@@ -116,7 +134,7 @@ window.external.receiveMessage(s => {
     case 'init':             init(m); break;
     case 'apply':            apply(m); break;
     case 'recarrega-css':    recarregarCss(); break;
-    case 'recarrega-sprite': spriteV++; reapontar(); break;
+    case 'recarrega-sprite': embutirSprite(); break;
     case 'sonda':            setTimeout(sonda, 300); break;   // da tempo ao fetch/estilo
   }
 });

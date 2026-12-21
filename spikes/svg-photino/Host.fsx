@@ -71,6 +71,9 @@ janela.RegisterWebMessageReceivedHandler(EventHandler<string>(fun _ msg ->
     if msg.Contains "\"t\":\"pronto\"" then
         // pagina (re)carregada: ja estamos na thread de UI
         for m in [ultimoInit; ultimoApply] |> List.choose id do janela.SendWebMessage m |> ignore
+    elif msg.StartsWith "{\"t\":\"erro\"" then
+        // ex.: sprite.svg malformado. E' do host: nao vai para o script
+        eprintfn "%s" (JsonDocument.Parse(msg).RootElement.GetProperty("msg").GetString())
     else
         paraCliente msg)) |> ignore
 

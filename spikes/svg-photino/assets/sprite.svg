@@ -1,15 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg">
   <!-- Tileset do jogo. Cada symbol e' desenhado numa casa unitaria.
-       Cores via var(): o seletor CSS da pagina nao enxerga dentro de um
-       use, mas variaveis CSS e propriedades herdadas atravessam. Quem define
-       a variavel cor e' o tema.css, pela classe do item.
+       Cor fixa, ou var() onde ela varia por item: a classe do item, no
+       tema.css, define a variavel.
+       Pattern e gradiente usam cor fixa: neles a classe do item nao chega.
        ATENCAO: comentario XML nao pode conter dois hifens seguidos; se
-       contiver, o arquivo inteiro e' descartado em silencio (bbox 0x0). -->
+       contiver, o arquivo e' recusado e o terminal do host mostra o erro. -->
+  <defs>
+    <linearGradient id="bicolor-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <!-- as duas paradas em 50%: corte seco. Com 0% e 100%, transicao suave -->
+      <stop offset="50%" stop-color="#FF6347"/>
+      <stop offset="50%" stop-color="#4682B4"/>
+    </linearGradient>
+    <pattern id="ondas-pat" patternUnits="userSpaceOnUse" width=".5" height=".25">
+      <!-- a onda passa das bordas do ladrilho para nao deixar emenda -->
+      <path d="M-.25 .125Q-.125 .25 0 .125T.25 .125T.5 .125T.75 .125" fill="none" stroke="#00BFFF" stroke-width=".04"/>
+    </pattern>
+  </defs>
   <symbol id="quadrado" viewBox="0 0 1 1">
     <rect x=".05" y=".05" width=".9" height=".9" rx=".15" fill="var(--cor, gold)"/>
   </symbol>
   <symbol id="tijolo" viewBox="0 0 1 1">
     <rect width="1" height="1" fill="var(--cor, gray)"/>
     <path d="M0 .5H1M.5 0V.5M.25 .5V1M.75 .5V1" stroke="#0006" stroke-width=".06"/>
+  </symbol>
+  <symbol id="bicolor" viewBox="0 0 1 1">
+    <rect width="1" height="1" fill="url(#bicolor-grad)"/>
+  </symbol>
+  <symbol id="ondas" viewBox="0 0 1 1">
+    <rect width="1" height="1" fill="url(#ondas-pat)"/>
   </symbol>
 </svg>

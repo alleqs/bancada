@@ -55,40 +55,86 @@ let sub = onEvent (fun tecla -> ...)                          // "ArrowLeft", "A
 - **`sonda ()`** (diagnóstico, fora do contrato) devolve cada `<use>` como o
   WebKit o tem agora: `href`, classe, `bbox` e `--cor`.
 
+## A chave `k`: identidade, não posição
+
+`k` faz o papel da prop `key` do React: diz ao diff qual nó da tela corresponde
+a qual item, de um `apply` para o outro. Em `aplicar` (`cena.html`) o JS guarda
+um `Map` de chave para `<use>`:
+
+| a chave... | o que acontece | consequência visual |
+|---|---|---|
+| já existia | o **mesmo** nó é reaproveitado; só `transform`, `class` e `href` mudam | a `transition` anima o movimento |
+| é nova | um `<use>` é criado | nasce já na posição final: sem animação de entrada |
+| sumiu da lista | o nó é removido | some na hora |
+
+**Regra: `k` é a identidade da coisa, não a posição dela.** O quadrado do
+`teste-bancada.fsx` tem `k = "q"` fixo, e por isso desliza. Com
+`k = $"q{x}-{y}"`, cada tecla removeria um nó e criaria outro: o quadrado
+"teleportaria". Os tijolos usam a posição (`p{x}-{y}`) e ali está certo, porque
+tijolo não se move — a posição **é** a identidade dele.
+
+Num Tetris a escolha aparece na tela: se os blocos fixados tiverem como chave a
+casa onde estão, eliminar uma linha só troca cores e a queda não se vê; com
+chave de identidade (id da peça + índice do bloco), os mesmos nós descem uma
+linha e a `transition` anima a queda. **A animação é decidida no F#, pela forma
+de nomear as coisas.**
+
+Diferenças em relação ao React:
+
+- **Obrigatória.** Sem fallback para o índice da lista.
+- **Única na cena inteira**, não só entre irmãos: a cena é uma lista plana.
+- **Duplicata falha em silêncio.** Duas entradas com o mesmo `k` viram um nó
+  só, e a última vence — sem aviso. Ao gerar chaves em laço, confira
+  `List.distinctBy _.k` (foi o que validou as 56 da moldura do
+  `teste-bancada.fsx`).
+- **Lista, não árvore.** Sem aninhamento, o diff tem cerca de 15 linhas.
+
 ## O laço RDD
 
 | o que você muda | o que acontece | custo |
 |---|---|---|
 | `assets/tema.css` (salvar) | troca só o `href` do `<link>` | nada recarrega; transições em andamento continuam |
-| `assets/sprite.svg` (salvar) | troca só os `href` dos `<use>` | símbolos redesenhados, posições intactas |
+| `assets/sprite.svg` (salvar) | o host busca o arquivo e o embute de novo no `<defs>` | símbolos redesenhados; os `<use>` e as posições não mudam |
 | `init { cena with simbolos = [...] }` no fsi | símbolo inline sobrescreve o do arquivo | nenhum `apply` |
 | `cena.html` (salvar) | recarrega a página; o host reenvia último `init` + `apply` | estado do jogo intacto (vive no fsi) |
 | `update`/handler no fsi | igual à versão Eto | — |
 
-Todas as linhas acima foram verificadas com `sonda ()`: `bbox` encolhendo ao
-editar o sprite, `--cor` mudando ao editar o tema, `href` local na sobrescrita,
-e versões atuais (não as da primeira carga) depois do reload da página.
+Tema, sprite, sobrescrita inline e reload da página foram verificados com
+`sonda ()`; o sprite embutido, também com captura da janela.
 
 ## O que o código não deixa óbvio
 
-- **A página precisa vir de `app://`, não de `LoadRawString`.** `<use>` externo
-  só carrega da mesma origem, e uma página de `LoadRawString` é `about:`, sem
-  origem. Medido: `getBBox()` 0×0 com `LoadRawString`, 1×1 com `Load(arquivo)`
-  ou com esquema próprio. O esquema próprio venceu porque o host decide o que
-  serve (só `cena.html` e a pasta `assets` declarada; `../` não escapa).
+- **O `sprite.svg` é embutido na página, não referenciado de fora.** Com
+  `<use href="assets/sprite.svg#id">` o WebKitGTK acha o símbolo, mas não pinta
+  `url(#...)`: pattern e gradiente ficam vazios mesmo com cor fixa (medido por
+  captura). O JS busca o arquivo, insere o conteúdo no `<defs>` e os `<use>`
+  apontam para `#id` local. É o mesmo que colar o sprite no `index.html` de um
+  app React, com a diferença de que o arquivo continua separado.
+- **Ids e estilos do sprite passam a ser da página inteira.** Os ids do host
+  usam o prefixo `bancada-` para não colidir. Pattern, gradiente e símbolo não
+  podem repetir id entre si (`ondas-pat` × `ondas`). Um `<style>` dentro do
+  sprite valeria para a página toda.
+- **A página vem de `app://`, não de `LoadRawString`**, que a deixa em `about:`,
+  sem origem de onde buscar `assets/`. O host decide o que serve: só esta pasta
+  e a `assets` declarada; `../` não escapa.
 - **`Load(Uri "app://...")`, não `Load("app://...")`.** A sobrecarga com string
   trata o argumento como caminho de arquivo, e `StartUrl` também não aceitou —
   ambas terminam em "An initial URL or HTML string must be supplied".
-- **Comentário XML não pode conter `--`.** Um `<!-- var(--cor) -->` no
-  `sprite.svg` torna o arquivo malformado e o WebKit o descarta inteiro, em
-  silêncio: nenhum erro, só `bbox` 0×0. Se o sprite "sumir", valide o XML
-  primeiro.
+- **Comentário XML não pode conter `--`.** Um `<!-- var(--cor) -->` torna o
+  `sprite.svg` malformado. O arquivo é recusado, os símbolos anteriores
+  continuam na tela e o terminal do host mostra a linha do erro.
 - **Quebra de cache com relógio, não com contador do zero.** `?v=N` força o
   WebKit a buscar de novo, mas se N recomeça em 0 a cada reload da página, o
   `?v=0` volta do cache com a versão da primeira carga (medido).
-- **O CSS da página não enxerga dentro de um `<use>`.** `use rect { fill: red }`
-  não pega nada. Variáveis CSS e propriedades herdadas atravessam: por isso os
-  símbolos usam `fill="var(--cor, gold)"`. Desenhe os sprites pensando nisso.
+- **Cor: fixa no sprite, ou pela classe com `var(--cor)`.** O `tema.css` é para
+  estilos globais. Onde a cor deve variar por item, o símbolo usa
+  `fill="var(--cor, gold)"` e a classe define `--cor`. Isso não alcança pattern
+  nem gradiente, que herdam de onde foram definidos e não do `<use>`: neles, use
+  cor fixa (um símbolo por variante) ou desenhe com polígonos.
+- **Corte seco em gradiente:** duas paradas no mesmo `offset` (50%), como no
+  símbolo `bicolor`. De 0% a 100% é uma transição suave.
+- **Rotação não pode vir de classe:** o `apply` escreve a posição em
+  `style.transform`, que vence o CSS. Gire dentro do símbolo.
 - **Photino:** `SetLogVerbosity(0)` tem que ser a **primeira** chamada (senão
   cada `Set*` anterior vai para o stdout; mesmo assim ele próprio imprime uma
   linha). O namespace atual é `Photino.NET`, não `PhotinoNET`. Na API fluente
