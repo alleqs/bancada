@@ -12,9 +12,48 @@
       <stop offset="50%" stop-color="#4682B4"/>
     </linearGradient>
     <pattern id="ondas-pat" patternUnits="userSpaceOnUse" width=".5" height=".25">
-      <!-- a onda passa das bordas do ladrilho para nao deixar emenda -->
-      <path d="M-.25 .125Q-.125 .25 0 .125T.25 .125T.5 .125T.75 .125" fill="none" stroke="#00BFFF" stroke-width=".04"/>
+      <!-- a onda passa das bordas do ladrilho: sem emenda, e com folga de um
+           ladrilho a esquerda para o tema.css desliza-la -->
+      <path d="M-.75 .125Q-.625 .25 -.5 .125T-.25 .125T0 .125T.25 .125T.5 .125T.75 .125" fill="none" stroke="#00BFFF" stroke-width=".04"/>
     </pattern>
+
+    <!-- Lava. O ladrilho (2x2) e' maior que a casa: a borda dele, onde
+         apareceria um risco, fica fora da vista. Cada camada se repete lado a
+         lado para deslizar uma casa inteira (tema.css) e recomecar sem salto.
+         O translate(.5 .5) existe porque o conteudo e' medido do canto do
+         ladrilho, que comeca em -.5: com ele, volta a valer a casa 0..1 -->
+    <g id="lava-crosta" fill="#9A1A0C">
+      <ellipse cx=".20" cy=".24" rx=".38" ry=".13"/>
+      <ellipse cx=".75" cy=".70" rx=".42" ry=".15"/>
+    </g>
+    <g id="lava-brilho">
+      <ellipse cx=".70" cy=".30" rx=".30" ry=".07" fill="#FF6A13"/>
+      <ellipse cx=".25" cy=".58" rx=".34" ry=".08" fill="#FF6A13"/>
+      <ellipse cx=".30" cy=".57" rx=".16" ry=".035" fill="#FFC107"/>
+      <ellipse cx=".80" cy=".92" rx=".22" ry=".05" fill="#FF8F1F"/>
+    </g>
+    <pattern id="lava-pat" patternUnits="userSpaceOnUse" x="-.5" y="-.5" width="2" height="2">
+      <g transform="translate(.5 .5)">
+      <g class="lava-lenta"><use href="#lava-crosta" x="-2"/><use href="#lava-crosta" x="-1"/><use href="#lava-crosta" x="0"/><use href="#lava-crosta" x="1"/></g>
+      <g class="lava-rapida"><use href="#lava-brilho" x="-1"/><use href="#lava-brilho" x="0"/><use href="#lava-brilho" x="1"/><use href="#lava-brilho" x="2"/></g>
+      </g>
+    </pattern>
+    <linearGradient id="lava-calor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC107"/>
+      <stop offset=".45" stop-color="#FF6A13"/>
+      <stop offset="1" stop-color="#C62810"/>
+    </linearGradient>
+    <pattern id="lava-topo-pat" patternUnits="userSpaceOnUse" x="-.5" y="-.5" width="2" height="2">
+      <g transform="translate(.5 .5)">
+      <circle class="lava-bolha" cx=".3" cy=".42" r=".09" fill="#FFC107"/>
+      <circle class="lava-bolha tardia" cx=".75" cy=".42" r=".06" fill="#FF7A1A"/>
+      <path class="lava-onda" d="M-.75 .4Q-.625 .52 -.5 .4T-.25 .4T0 .4T.25 .4T.5 .4T.75 .4T1 .4T1.25 .4V1.1H-.75Z"
+        fill="url(#lava-calor)" stroke="#FFEB3B" stroke-width=".05"/>
+      </g>
+    </pattern>
+
+    <path id="chevron" d="M1 0 L.5 .5 L1 1" fill="none" stroke="var(--cor, gray)"
+      stroke-width=".12" stroke-linejoin="round"/>
   </defs>
   <symbol id="quadrado" viewBox="0 0 1 1">
     <rect x=".05" y=".05" width=".9" height=".9" rx=".15" fill="var(--cor, gold)"/>
@@ -26,7 +65,19 @@
   <symbol id="bicolor" viewBox="0 0 1 1">
     <rect width="1" height="1" fill="url(#bicolor-grad)"/>
   </symbol>
-  <symbol id="ondas" viewBox="0 0 1 1">
-    <rect width="1" height="1" fill="url(#ondas-pat)"/>
+  <!-- fluidos: passam .01 da casa (overflow) para nao deixar risco entre vizinhas -->
+  <symbol id="ondas" viewBox="0 0 1 1" overflow="visible">
+    <rect x="-.01" y="-.01" width="1.02" height="1.02" fill="url(#ondas-pat)"/>
   </symbol>
+  <symbol id="lava" viewBox="0 0 1 1" overflow="visible">
+    <rect x="-.01" y="-.01" width="1.02" height="1.02" fill="#C62810"/>
+    <rect x="-.01" y="-.01" width="1.02" height="1.02" fill="url(#lava-pat)"/>
+  </symbol>
+  <symbol id="lava-topo" viewBox="0 0 1 1" overflow="visible">
+    <rect x="-.01" width="1.02" height="1.01" fill="url(#lava-topo-pat)"/>
+  </symbol>
+  <symbol id="chevron-e" viewBox="0 0 1 1"><use href="#chevron"/></symbol>
+  <symbol id="chevron-c" viewBox="0 0 1 1"><use href="#chevron" transform="rotate(90 .5 .5)"/></symbol>
+  <symbol id="chevron-d" viewBox="0 0 1 1"><use href="#chevron" transform="rotate(180 .5 .5)"/></symbol>
+  <symbol id="chevron-b" viewBox="0 0 1 1"><use href="#chevron" transform="rotate(-90 .5 .5)"/></symbol>
 </svg>

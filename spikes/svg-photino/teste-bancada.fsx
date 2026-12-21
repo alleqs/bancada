@@ -61,14 +61,30 @@ let getIniState () : State = COLS / 2, ROWS / 2
 // frame. Ainda vai em todo apply, porque apply e' a lista COMPLETA da cena.
 // Chaves unicas por casa ("p{x}-{y}"); topo e base vao de 1 a COLS-2 porque
 // os cantos ja vem das laterais.
+// let paredes =
+//     [ yield! [ for r in [0; ROWS - 1] do
+//                  for p in 1 .. COLS - 2 -> { k = $"p{p}-{r}"; s = "tijolo"; x = float p; y = float r; c = "parede" } ]
+//       yield! [ for p in [0; COLS - 1] do
+//                  for r in 0 .. ROWS - 1 -> { k = $"p{p}-{r}"; s = "tijolo"; x = float p; y = float r; c = "parede" } ] ]
+
 let paredes =
-    [ yield! [ for r in [0; ROWS - 1] do
-                 for p in 1 .. COLS - 2 -> { k = $"p{p}-{r}"; s = "tijolo"; x = float p; y = float r; c = "parede" } ]
-      yield! [ for p in [0; COLS - 1] do
-                 for r in 0 .. ROWS - 1 -> { k = $"p{p}-{r}"; s = "tijolo"; x = float p; y = float r; c = "parede" } ] ]
+    [ yield! [ for r, s in [0, "chevron-c"; ROWS - 1, "chevron-b"] do
+                 for p in 1 .. COLS - 2 -> { k = $"p{p}-{r}"; s = s; x = float p; y = float r; c = "parede" } ]
+      yield! [ for p, s in [0, "chevron-e"; COLS - 1, "chevron-d"] do
+                 for r in 1 .. ROWS - 2 -> { k = $"p{p}-{r}"; s = s; x = float p; y = float r; c = "parede" } ] ]
+
+// Mare: o bloco boia e tudo abaixo dele e' fluido (superficie, corpo). O nivel
+// sai do `y` do estado. `mutable`: troque por ALT+ENTER e aperte uma seta —
+//     fluido <- "lava-topo", "lava"
+let mutable fluido = "ondas", "ondas"
+
+let mar y =
+    [ for r in y + 1 .. ROWS - 2 do
+        for c in 1 .. COLS - 2 ->
+            { k = $"m{c}-{r}"; s = (if r = y + 1 then fst else snd) fluido; x = float c; y = float r; c = "" } ]
 
 let view ((x, y): State) _dispatch =
-    apply ({ k = "q"; s = "quadrado"; x = float x; y = float y; c = "ouro" } :: paredes)
+    apply (mar y @ { k = "q"; s = "bicolor"; x = float x; y = float y; c = "ouro" } :: paredes)
 
 
 Program.mkProgram
