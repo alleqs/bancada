@@ -22,23 +22,10 @@ type Pos = int * int
 type State = Pos
 type Msg = string
 
-// [<Literal>]
-// let Right = "Right"
-// [<Literal>]
-// let Left = "Left"
-// [<Literal>]
-// let Down = "Down"
-// [<Literal>]
-// let Up = "Up"
 [<Literal>]
 let COLS = 10
 [<Literal>]
 let ROWS = 20
-// [<Literal>]
-// let BOARD = "BOARD"
-// let S = 20
-// let palette: (int*int*int)[] = [| 0, 0, 0; 255, 255, 0 |]
-// palette[1] <- 255, 0, 0
 
 // `mutable` + lambda envolvendo a leitura (ver RDD.md no repo rdd): permite
 // trocar o `update` por ALT+ENTER sem reenviar o Program.run
@@ -52,8 +39,6 @@ let cena =
       simbolos = [] }
 init cena
 
-
-// let getNewBoard () : byte array2d = Array2D.zeroCreate (ROWS * S) (COLS * S)
 
 let canMove ((x, y): State) =
     x > 0 && y >= 1 && x < COLS - 1 && y < ROWS - 1
@@ -83,11 +68,8 @@ let paredes =
                  for r in 0 .. ROWS - 1 -> { k = $"p{p}-{r}"; s = "tijolo"; x = float p; y = float r; c = "parede" } ] ]
 
 let view ((x, y): State) _dispatch =
-    // let m = getNewBoard ()
     apply ({ k = "q"; s = "quadrado"; x = float x; y = float y; c = "ouro" } :: paredes)
 
-// Nao ha "frame inicial" separado: o Program.run ja renderiza o estado
-// inicial na largada, e o primeiro Frame que chega declara o slot na Bancada.
 
 Program.mkProgram
     (fun _ -> getIniState (), Cmd.none)
@@ -109,5 +91,3 @@ let ehModoScript =
 
 if ehModoScript then
     (new Threading.ManualResetEventSlim false).Wait()
-
-// let a = [1; yield! [1..5]; 5]
