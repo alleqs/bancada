@@ -45,5 +45,7 @@ desenha ()
 // 4. veja o que o WebKit tem agora:
 // sonda ()
 
-if fsi.CommandLineArgs |> Array.exists (fun a -> a.EndsWith ".fsx") then
+// modo script: segura o processo (Ctrl+C encerra). No fsi interativo nao bloqueia.
+// Environment, e nao `fsi.CommandLineArgs`: o editor nao reconhece o objeto `fsi`.
+if System.Environment.GetCommandLineArgs() |> Array.exists (fun a -> a.EndsWith ".fsx") then
     System.Threading.Thread.Sleep System.Threading.Timeout.Infinite

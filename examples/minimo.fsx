@@ -33,5 +33,6 @@ let sub = Bancada.onEvent (function
 desenha ()
 
 // modo script: segura o processo (Ctrl+C encerra). No fsi interativo nao bloqueia.
-if fsi.CommandLineArgs |> Array.exists (fun a -> a.EndsWith ".fsx") then
+// Environment, e nao `fsi.CommandLineArgs`: o editor nao reconhece o objeto `fsi`.
+if System.Environment.GetCommandLineArgs() |> Array.exists (fun a -> a.EndsWith ".fsx") then
     System.Threading.Thread.Sleep System.Threading.Timeout.Infinite
