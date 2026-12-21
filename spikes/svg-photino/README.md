@@ -29,6 +29,7 @@ os dois; Ubuntu 22.04 não carrega o `Photino.Native.so`). Diagnóstico rápido:
 | `assets/sprite.svg` | script | tileset: um `<symbol>` por peça |
 | `assets/tema.css` | script | estilos macro: fundo, transição, paleta por classe |
 | `quadrado.fsx` | script | exemplo: quadrado entre duas paredes, ← e → |
+| `teste-bancada.fsx` | script | o `examples/teste-bancada.fsx` com o mesmo motor Elmish, trocando só as bordas: tabuleiro 10×20 com moldura, quatro setas |
 
 `assets/` mora aqui só porque o exemplo mora aqui. **Os arquivos são do
 script:** o `init` diz qual pasta servir (`assets`, caminho absoluto) e o host
