@@ -8,11 +8,19 @@ citados; aqui vai só o mapa e o que não está escrito em outro lugar.
 | repo | o que é | situação |
 |---|---|---|
 | **charting** | laboratório de motores (Agents, SafeAgent, FRP, AsyncSeq, Elmish) e views (gnuplot, TUI, SVG+kitty/GStreamer) sobre um Tetris | **encerrado**; vale pelo `CLAUDE.md`, que guarda as conclusões |
-| **Bancada** | janela-como-serviço: o script roda na sua sessão fsi e manda a cena por socket | ativo |
+| **bancada** | janela-como-serviço: o script roda na sua sessão fsi e manda a cena por socket | ativo |
 | **rdd** | Snake consumindo a Bancada + `RDD.md` (técnicas para manter a sessão viva) | ativo; destino sugerido para os jogos (`rdd/snake/`, `rdd/plataforma/`) |
 
 Clonar lado a lado, na mesma pasta: o spike SVG ainda é carregado por caminho
-relativo entre repositórios (ver "Pendências").
+relativo entre repositórios (ver "Pendências"). O repositório da Bancada se
+chama `bancada` (minúsculas) no GitHub; clone-o para a pasta `Bancada`, que é
+o nome usado nos caminhos e na documentação:
+
+```bash
+git clone git@github.com:alleqs/bancada.git Bancada
+git clone git@github.com:alleqs/rdd.git
+git clone git@github.com:alleqs/charting.git
+```
 
 ## Bancada em uma página
 
