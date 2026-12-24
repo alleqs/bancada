@@ -81,12 +81,11 @@ dotnet fsi Host.fsx                       # PC (24.04), como antes
 
 - .NET 10.0.405 em `~/.dotnet` (no PATH pelo `~/.bashrc`); feed `bancada-local`
   registrado; identidade do git configurada.
-- Repositórios em `~/Documents/repo/fsharp/` (`Bancada`, `rdd`, `charting`),
-  clonados por HTTPS.
+- Repositórios em `~/Documents/repo/fsharp/`: `Bancada` e `rdd` com push por
+  SSH (chave cadastrada no GitHub); `charting` ainda por HTTPS.
 - Validados: host Eto + `rdd/start.fsx`; host SVG + `teste-bancada.fsx`.
-- **Falta:** acesso ao GitHub para o push (há `~/.ssh/id_ed25519`, sem o `.pub`;
-  não verificado se está cadastrada); Ionide no VS Code; passo 3 acima
-  (auditoria do NuGet), só necessário para as views Magick.NET do charting.
+- **Falta:** Ionide no VS Code; passo 3 acima (auditoria do NuGet), só
+  necessário para as views Magick.NET do charting.
 
 ## Pendências e próximos passos
 
