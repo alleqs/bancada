@@ -16,7 +16,8 @@ dotnet fsi spikes/svg-photino/quadrado.fsx    # ou ALT+ENTER bloco a bloco
 ```
 
 Requisitos de sistema: `libwebkit2gtk-4.1` e glibc ≥ 2.38 (Pop!_OS 24.04 tem
-os dois; Ubuntu 22.04 não carrega o `Photino.Native.so`). Diagnóstico rápido:
+os dois). No 22.04, rodar o host com `dotnet fsi --define:WEBKIT40 Host.fsx`, que
+usa o Photino 3.2.3 (ver `CONTINUACAO.md`). Diagnóstico rápido:
 `ldd ~/.nuget/packages/photino.native/*/runtimes/linux-x64/native/*.so | grep "not found"`.
 
 ## Arquivos

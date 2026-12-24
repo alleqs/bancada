@@ -14,7 +14,12 @@
 //   cena.html (do host)        -> recarrega a pagina; o "pronto" puxa o replay
 //   *.css / *.svg (do script)  -> troca so o <link> / os href, sem reload
 
+// Pop!_OS 22.04 (glibc 2.35): dotnet fsi --define:WEBKIT40 Host.fsx  (ver CONTINUACAO.md)
+#if WEBKIT40
+#r "nuget: Photino.NET, 3.2.3"
+#else
 #r "nuget: Photino.NET"
+#endif
 
 open System
 open System.IO

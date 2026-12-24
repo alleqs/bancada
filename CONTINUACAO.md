@@ -53,23 +53,40 @@ git clone git@github.com:alleqs/charting.git
 4. Host Eto: GTK já basta. Teste: `dotnet fsi host/App.fsx` e, em outro
    terminal, `dotnet fsi examples/teste-bancada.fsx`.
 
-### ⚠ Photino no Pop!_OS 22.04
+### Photino no Pop!_OS 22.04 (resolvido em 24/12/2026)
 
-O host SVG **provavelmente não abre no notebook**. O `Photino.Native.so` exige
-glibc 2.38 / GLIBCXX 3.4.31; o 22.04 tem 2.35 / 3.4.30 (já falhou assim em
-Ubuntu 22.04 — ver `charting/CLAUDE.md`, seção do webview). Confirmar com:
+O host SVG **funciona no notebook**, com o Photino.NET fixado em 3.2.3:
 
 ```bash
-ldd ~/.nuget/packages/photino.native/*/runtimes/linux-x64/native/*.so | grep "not found"
+cd spikes/svg-photino
+dotnet fsi --define:WEBKIT40 Host.fsx     # notebook (22.04)
+dotnet fsi Host.fsx                       # PC (24.04), como antes
 ```
 
-Saídas, da mais simples à mais trabalhosa:
-- atualizar o notebook para Pop!_OS 24.04 (no PC, 24.04 funciona);
-- trocar o host do spike por **SharpWebview** (mesmo WebKitGTK; o `cena.html`
-  e o protocolo não mudam, só o `Host.fsx`);
-- usar o `WebView` do próprio Eto (não testado; canal de volta improvisado).
+- **Causa:** o binário oficial do Photino.Native 4.0.22 exige glibc 2.38 /
+  GLIBCXX 3.4.31; o 22.04 tem 2.35 / 3.4.30. O 3.2.3 exige só 2.14 / 3.4.30.
+- **Por que condicional:** o 3.2.3 usa `libwebkit2gtk-4.0`, que o Ubuntu 24.04
+  não traz mais; o 4.x usa `libwebkit2gtk-4.1`. O `#if WEBKIT40` no `Host.fsx`
+  escolhe a versão. Sem o `--define`, o notebook busca o 4.x e falha.
+- **Validado** com WebKitGTK 2.50.4 e a RTX 3050 (driver 535): cena, animações
+  e teclado. Se a janela ficar em branco após trocar o driver NVIDIA, tentar
+  `WEBKIT_DISABLE_DMABUF_RENDERER=1`.
+- **Plano B** (compila e carrega; janela não testada): recompilar o
+  `photino.Native` 4 no próprio 22.04, com `libwebkit2gtk-4.1-dev` e
+  `libnotify-dev`, sem mudar o código.
+- **Decisão:** não atualizar o Pop!_OS por ora. Se um dia for, instalação limpa
+  do 26.04, com backup externo antes (a `/home` não é partição separada).
 
-Também exige `libwebkit2gtk-4.1` (`sudo apt install libwebkit2gtk-4.1-0`).
+### Estado do notebook (24/12/2026)
+
+- .NET 10.0.405 em `~/.dotnet` (no PATH pelo `~/.bashrc`); feed `bancada-local`
+  registrado; identidade do git configurada.
+- Repositórios em `~/Documents/repo/fsharp/` (`Bancada`, `rdd`, `charting`),
+  clonados por HTTPS.
+- Validados: host Eto + `rdd/start.fsx`; host SVG + `teste-bancada.fsx`.
+- **Falta:** acesso ao GitHub para o push (há `~/.ssh/id_ed25519`, sem o `.pub`;
+  não verificado se está cadastrada); Ionide no VS Code; passo 3 acima
+  (auditoria do NuGet), só necessário para as views Magick.NET do charting.
 
 ## Pendências e próximos passos
 
