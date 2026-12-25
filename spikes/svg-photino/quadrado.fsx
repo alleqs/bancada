@@ -12,12 +12,11 @@ let COLS = 10
 // init: so a declaracao da cena. Desenho em assets/sprite.svg, fundo e
 // transicao em assets/tema.css — os dois sao deste script, nao da Bancada.
 let cena =
-    { viewBox = $"0 0 {COLS} 1"
-      bloco = 0                // ajusta a cena a janela
-      assets = System.IO.Path.Combine(__SOURCE_DIRECTORY__, "assets")
-      sprite = "sprite.svg"
-      css = [ "tema.css" ]
-      simbolos = [] }
+    { cenaPadrao with
+        colunas = float COLS
+        linhas = 1.
+        tamanho = Ajustar
+        assets = System.IO.Path.Combine(__SOURCE_DIRECTORY__, "assets") }
 init cena
 
 let mutable x = COLS / 2

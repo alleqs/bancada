@@ -39,8 +39,7 @@ serve e vigia essa pasta, sem saber o que tem nela.
 ## Contrato
 
 ```fsharp
-init { viewBox = "0 0 10 1"; bloco = 0; assets = "/abs/assets"; sprite = "sprite.svg"
-       css = [ "tema.css" ]; simbolos = [] }                 // declaração completa da cena
+init { cenaPadrao with colunas = 10.; linhas = 1.; assets = "/abs/assets" }   // declaração completa da cena
 apply [ { k = "q"; s = "quadrado"; x = 5.; y = 0.; estilo = [ Var ("cor", "gold") ] } ]   // TODOS os itens visíveis
 let sub = onEvent (fun tecla -> ...)                          // "ArrowLeft", "ArrowRight"...
 ```
@@ -49,9 +48,16 @@ let sub = onEvent (fun tecla -> ...)                          // "ArrowLeft", "A
   novo, muta o existente, remove o que sumiu. Cada `apply` é autossuficiente,
   então descartar um (a conflation em `requestAnimationFrame`) não corrompe a
   cena. Deltas ("adicione o 42") quebrariam com conflation.
-- **`bloco` é o tamanho da casa em pixels.** Com `viewBox = "0 0 24 13.5"` e
-  `bloco = 48`, o SVG mede 1152x648 e o host ajusta a janela a ele, a cada
-  `init`. Com `0`, a cena se estica até a janela, sem distorcer.
+- **`cenaPadrao` traz o que raramente muda** (`Ajustar`, `sprite.svg`,
+  `tema.css`, nenhum símbolo inline), e um campo novo em `Cena` não quebra os
+  scripts. `colunas`, `linhas` e `assets` são obrigatórios: sem eles o `init`
+  falha no script, antes de chegar ao host.
+- **`colunas` e `linhas` podem ser fração.** Em 13.5 linhas, um item em
+  `y = 13.` aparece pela metade; para preencher tudo, gere
+  `0 .. int (ceil cena.linhas) - 1`.
+- **`tamanho` diz quem manda: a janela ou a cena.** Com `Bloco 48` (pixels por
+  casa) e 24 x 13.5 casas, o SVG mede 1152x648 e o host ajusta a janela a ele, a
+  cada `init`. Com `Ajustar`, a cena se estica até a janela, sem distorcer.
   **O tiling vence o ajuste** [medido no Pop!_OS 22.04: a janela ficou em
   960x951]: o SVG mantém a escala, mas é cortado. No 22.04 o tiling não é por
   workspace; a saída é deixar só esta janela flutuante, com Super+G ou, de vez,

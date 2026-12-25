@@ -15,17 +15,29 @@ open System.Threading
 /// simbolo de mesmo id do arquivo de sprites: e' a sobrescrita pelo fsi.
 type Simbolo = { id: string; svg: string }
 
+/// Quem manda no tamanho: a janela ou a cena.
+type Tamanho =
+    /// a cena se estica ate a janela, sem distorcer
+    | Ajustar
+    /// pixels por casa: a janela segue a cena (24 x 13.5 com Bloco 48 = 1152x648)
+    | Bloco of int
+
 /// Declaracao completa da cena. Os arquivos sao do SCRIPT: o host so serve
-/// `assets` (caminho absoluto) e vigia a pasta.
+/// `assets` (caminho absoluto) e vigia a pasta. Parta de `cenaPadrao`.
 type Cena =
-    { viewBox: string
-      /// pixels por unidade do viewBox: fixa o tamanho do SVG e da janela
-      /// (24 x 13.5 com bloco 48 = 1152x648). 0 = a cena se ajusta a janela
-      bloco: int
+    { colunas: float           // casas; pode ser fracao: a ultima sai cortada
+      linhas: float
+      tamanho: Tamanho
       assets: string           // pasta servida como app://localhost/assets/
       sprite: string           // arquivo de <symbol>, relativo a assets ("" = nenhum)
       css: string list         // folhas de estilo, relativas a assets
       simbolos: Simbolo list }
+
+/// { cenaPadrao with colunas = ...; linhas = ...; assets = ... }: campo novo em
+/// Cena nao quebra os scripts. Os tres sao obrigatorios: `init` confere.
+let cenaPadrao =
+    { colunas = 0.; linhas = 0.; tamanho = Ajustar; assets = ""
+      sprite = "sprite.svg"; css = [ "tema.css" ]; simbolos = [] }
 
 /// Estilo de um item. Chega ao desenho por HERANCA: um valor escrito dentro do
 /// <symbol> (fill="gold") vence o do item. Para o item mandar, o simbolo usa
@@ -102,7 +114,16 @@ let private envia (s: string) =
 /// Declara (ou redeclara) a cena inteira. Reenviar com outros `simbolos`
 /// troca o desenho de todas as instancias, sem frame novo.
 let init (c: Cena) =
-    let s = JsonSerializer.Serialize {| t = "init"; viewBox = c.viewBox; bloco = c.bloco; assets = c.assets; sprite = c.sprite
+    // falha aqui, no script: no host, uma cena invalida derrubaria a janela
+    if not (c.colunas > 0. && c.linhas > 0.) then failwith $"Cena: colunas e linhas devem ser > 0 ({c.colunas} x {c.linhas})"
+    if not (Directory.Exists c.assets) then failwith $"Cena: pasta de assets nao encontrada: '{c.assets}'"
+    let bloco =
+        match c.tamanho with
+        | Ajustar -> 0
+        | Bloco px when px > 0 -> px
+        | Bloco px -> failwith $"Cena: Bloco deve ser > 0 ({px})"
+    let viewBox = "0 0 " + string c.colunas + " " + string c.linhas      // `string`: sempre com ponto
+    let s = JsonSerializer.Serialize {| t = "init"; viewBox = viewBox; bloco = bloco; assets = c.assets; sprite = c.sprite
                                         css = c.css; simbolos = c.simbolos |}
     ultimoInit <- Some s
     envia s

@@ -32,12 +32,11 @@ let ROWS = 20
 let mutable update: (Msg -> State -> State) = fun _ _ -> failwith "TODO: ainda precisa ser implementada"
 
 let cena =
-    { viewBox = $"0 0 {COLS} {ROWS}"
-      bloco = 0                // ajusta a cena a janela
-      assets = System.IO.Path.Combine(__SOURCE_DIRECTORY__, "assets")
-      sprite = "sprite.svg"
-      css = [ "tema.css" ]
-      simbolos = [] }
+    { cenaPadrao with
+        colunas = float COLS
+        linhas = float ROWS
+        tamanho = Bloco 40             // 400x800 px
+        assets = System.IO.Path.Combine(__SOURCE_DIRECTORY__, "assets") }
 init cena
 
 
