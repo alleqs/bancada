@@ -105,6 +105,27 @@ dotnet nuget list source                       # conferir que ficou registrada
 dotnet nuget remove source bancada-local        # desfazer, se precisar
 ```
 
+### Por que fixar a versão de TODO pacote
+
+Vale para qualquer `#r "nuget: ..."`, não só para o `Bancada.Client`. Sem
+versão, o `fsi` procura a mais recente a cada execução:
+
+- **Quebra sem ninguém mexer no código.** Aconteceu com o Photino: o
+  `#r "nuget: Photino.NET"` do `Host.fsx` resolvia para o 4.0.16, cujo binário
+  nativo exige glibc 2.38, e não abre no notebook (22.04, glibc 2.35). O 3.2.3
+  abre. Ver `CONTINUACAO.md`.
+- **Arranque mais lento.** **[medido em 25/12/2026, notebook]** script só com o
+  Elmish e um `printfn`, pacote já em cache, 4 execuções de cada:
+
+  | | tempo |
+  |---|---|
+  | `Elmish, 5.0.2` | 1,0 s |
+  | `Elmish` (sem versão) | 2,3 a 3,7 s |
+
+- **PC e notebook iguais:** as duas máquinas resolvem o mesmo pacote.
+
+Para atualizar: trocar o número, rodar os exemplos e só então commitar.
+
 ## Branches (se/quando o fluxo pedir)
 
 ```bash

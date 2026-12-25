@@ -68,6 +68,7 @@ dotnet fsi Host.fsx                       # PC (24.04), como antes
 - **Por que condicional:** o 3.2.3 usa `libwebkit2gtk-4.0`, que o Ubuntu 24.04
   não traz mais; o 4.x usa `libwebkit2gtk-4.1`. O `#if WEBKIT40` no `Host.fsx`
   escolhe a versão. Sem o `--define`, o notebook busca o 4.x e falha.
+  As duas estão fixadas (3.2.3 e 4.0.16); o motivo está no `DevOps.md`.
 - **Validado** com WebKitGTK 2.50.4 e a RTX 3050 (driver 535): cena, animações
   e teclado. Se a janela ficar em branco após trocar o driver NVIDIA, tentar
   `WEBKIT_DISABLE_DMABUF_RENDERER=1`.
@@ -84,8 +85,26 @@ dotnet fsi Host.fsx                       # PC (24.04), como antes
 - Repositórios em `~/Documents/repo/fsharp/`: `Bancada` e `rdd` com push por
   SSH (chave cadastrada no GitHub); `charting` ainda por HTTPS.
 - Validados: host Eto + `rdd/start.fsx`; host SVG + `teste-bancada.fsx`.
-- **Falta:** Ionide no VS Code; passo 3 acima (auditoria do NuGet), só
-  necessário para as views Magick.NET do charting.
+- Ionide instalado no VS Code.
+- **Falta:** passo 3 acima (auditoria do NuGet), só necessário para as views
+  Magick.NET do charting.
+
+### Notebook lento após acordar da suspensão (em aberto)
+
+Em 24/12/2026 a CPU ficou presa em 400 MHz (normal: ~4500) depois de acordar na
+bateria; um script vazio levou 11,9 s, em vez de ~1 s. Checagem rápida:
+
+```bash
+(timeout 3 sh -c 'while :; do :; done' &); sleep 2; grep MHz /proc/cpuinfo | sort -k4 -rn | head -1
+```
+
+- **~4500 MHz:** normal. **~400 MHz:** travada; ligar o carregador resolveu na
+  única vez em que ocorreu. **Não medir desempenho neste estado.**
+- **Causa não confirmada.** Suspeitas: driver NVIDIA (535), kernel (6.5) ou BIOS
+  ao acordar, talvez por tirar o carregador durante a suspensão. A bateria
+  sozinha e o perfil de energia foram descartados por medição.
+- **Próximo passo:** `sudo apt full-upgrade`, com backup antes (traz o kernel
+  7.2 e o driver NVIDIA 580).
 
 ## Pendências e próximos passos
 

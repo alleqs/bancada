@@ -18,7 +18,7 @@
 #if WEBKIT40
 #r "nuget: Photino.NET, 3.2.3"
 #else
-#r "nuget: Photino.NET"
+#r "nuget: Photino.NET, 4.0.16"
 #endif
 
 open System

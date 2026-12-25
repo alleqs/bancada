@@ -1,4 +1,4 @@
-#r "nuget: Elmish"
+#r "nuget: Elmish, 5.0.2"
 #load "SvgCliente.fsx"
 
 open System
