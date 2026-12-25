@@ -41,7 +41,7 @@ serve e vigia essa pasta, sem saber o que tem nela.
 ```fsharp
 init { viewBox = "0 0 10 1"; assets = "/abs/assets"; sprite = "sprite.svg"
        css = [ "tema.css" ]; simbolos = [] }                 // declaração completa da cena
-apply [ { k = "q"; s = "quadrado"; x = 5.; y = 0.; c = "ouro" } ]   // TODOS os itens visíveis
+apply [ { k = "q"; s = "quadrado"; x = 5.; y = 0.; estilo = [ Var ("cor", "gold") ] } ]   // TODOS os itens visíveis
 let sub = onEvent (fun tecla -> ...)                          // "ArrowLeft", "ArrowRight"...
 ```
 
@@ -49,12 +49,30 @@ let sub = onEvent (fun tecla -> ...)                          // "ArrowLeft", "A
   novo, muta o existente, remove o que sumiu. Cada `apply` é autossuficiente,
   então descartar um (a conflation em `requestAnimationFrame`) não corrompe a
   cena. Deltas ("adicione o 42") quebrariam com conflation.
-- **`c` é uma classe, não uma cor.** O script diz "ouro"; o `tema.css` diz que
-  ouro é `--cor: gold`. É o papel que a paleta tinha na versão BMP.
+- **`estilo` é uma lista de casos fechados** (`Fill`, `Stroke`, `StrokeWidth`,
+  `Opacity`, `Var`, `Classe`), que o cliente traduz para `style` e `class` do
+  `<use>`. `Css (propriedade, valor)` é a saída de emergência; `transform` não
+  adianta nela, porque a posição o sobrescreve. Cada `apply` substitui o estilo
+  inteiro: o que saiu da lista some da tela.
+- **O estilo chega ao símbolo por herança**, então um valor escrito dentro do
+  `<symbol>` vence o do item. O que o símbolo escreve decide o que o item pode
+  mudar (medido no WebKitGTK):
+
+  | `fill` no símbolo | `Var ("cor", ...)` | `Fill ...` | sem estilo |
+  |---|---|---|---|
+  | `var(--cor, inherit)` | age | age | preto |
+  | `var(--cor, gold)` | age | ignorado | gold |
+  | omitido | ignorado | age | preto |
+  | `gold` | ignorado | ignorado | gold |
+
+  **Prefira `var(--cor, inherit)`**: aceita os dois, e `Var` vence se vierem
+  juntos. Use uma cor como padrão quando o símbolo precisar aparecer sem estilo
+  nenhum. O ignorado falha em silêncio. Vale o mesmo para `stroke`, mas sem
+  estilo o traço não aparece.
 - **`simbolos` inline vencem os do arquivo** com o mesmo id: é a sobrescrita
   pelo fsi. `init cena` de novo volta ao arquivo.
 - **`sonda ()`** (diagnóstico, fora do contrato) devolve cada `<use>` como o
-  WebKit o tem agora: `href`, classe, `bbox` e `--cor`.
+  WebKit o tem agora: `href`, classe, `bbox`, `--cor` e estilo.
 
 ## A chave `k`: identidade, não posição
 
@@ -64,7 +82,7 @@ um `Map` de chave para `<use>`:
 
 | a chave... | o que acontece | consequência visual |
 |---|---|---|
-| já existia | o **mesmo** nó é reaproveitado; só `transform`, `class` e `href` mudam | a `transition` anima o movimento |
+| já existia | o **mesmo** nó é reaproveitado; só `transform`, `style`, `class` e `href` mudam | a `transition` anima o movimento |
 | é nova | um `<use>` é criado | nasce já na posição final: sem animação de entrada |
 | sumiu da lista | o nó é removido | some na hora |
 
@@ -127,9 +145,10 @@ Tema, sprite, sobrescrita inline e reload da página foram verificados com
 - **Quebra de cache com relógio, não com contador do zero.** `?v=N` força o
   WebKit a buscar de novo, mas se N recomeça em 0 a cada reload da página, o
   `?v=0` volta do cache com a versão da primeira carga (medido).
-- **Cor: fixa no sprite, ou pela classe com `var(--cor)`.** O `tema.css` é para
+- **Cor: fixa no sprite, ou pelo item com `var(--cor)`.** O `tema.css` é para
   estilos globais. Onde a cor deve variar por item, o símbolo usa
-  `fill="var(--cor, gold)"` e a classe define `--cor`. Isso não alcança pattern
+  `fill="var(--cor, inherit)"` e o item manda `Var ("cor", ...)` (ou uma `Classe`
+  que defina `--cor`). Isso não alcança pattern
   nem gradiente, que herdam de onde foram definidos e não do `<use>`: neles, use
   cor fixa (um símbolo por variante) ou desenhe com polígonos.
 - **Corte seco em gradiente:** duas paradas no mesmo `offset` (50%), como no
@@ -159,6 +178,7 @@ o host trocável (SharpWebview é o plano B, mesmo WebKitGTK por baixo).
    `Bancada.Client` — versão minor (`0.2.0`): casos novos, que o host Eto ignora.
 2. Codec: os itens são poucos e pequenos; JSON ou o `Wire` binário servem.
    A lição de codificação do `charting` só pesa com dado denso (candles da B3).
-3. Os atributos do item ficam num conjunto **fechado** (`x`, `y`, classe; talvez
-   largura e altura para candles), nunca atributos SVG livres: senão o script
+3. Os atributos do item ficam num conjunto **fechado** (`x`, `y`, `estilo`; talvez
+   largura e altura para candles), nunca atributos SVG livres (`Css` fura essa
+   regra, e `Var`/`Classe` em parte: reavaliar antes de levar ao pacote): senão o script
    passa a conhecer SVG e o host deixa de ser trocável.

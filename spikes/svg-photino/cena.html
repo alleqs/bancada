@@ -100,8 +100,9 @@ function aplicar(m) {
     }
     const href = '#' + it.s;
     if (u.getAttribute('href') !== href) u.setAttribute('href', href);
-    u.setAttribute('class', it.c || '');                       // estilo vem do tema.css
-    u.style.transform = `translate(${it.x}px, ${it.y}px)`;     // px = unidade do viewBox
+    u.setAttribute('class', it.c || '');                       // definida no tema.css
+    u.style.cssText = it.st || '';                             // substitui tudo: o que saiu da lista some
+    u.style.transform = `translate(${it.x}px, ${it.y}px)`;     // px = unidade do viewBox; DEPOIS do cssText, que a apagaria
     vistos.add(it.k);
   }
   for (const [k, u] of nos) if (!vistos.has(k)) { u.remove(); nos.delete(k); }
@@ -123,7 +124,7 @@ function sonda() {
           usos: [...nos.values()].map(u => {
             const b = u.getBBox();             // 0x0 = simbolo nao carregou
             return { href: u.getAttribute('href'), classe: u.getAttribute('class'),
-                     bbox: `${b.width}x${b.height}`,
+                     bbox: `${b.width}x${b.height}`, estilo: u.style.cssText,
                      cor: getComputedStyle(u).getPropertyValue('--cor').trim() };
           }) });
 }

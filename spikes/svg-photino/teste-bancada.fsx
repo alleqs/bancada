@@ -6,7 +6,7 @@ open Elmish
 open SvgCliente
 
 // Versao SVG do examples/teste-bancada.fsx: o mesmo motor Elmish, trocando
-// so as bordas (init/apply no lugar de Frame, classe no lugar de paleta,
+// so as bordas (init/apply no lugar de Frame, estilo no lugar de paleta,
 // teclas com os nomes do JS). Um quadrado amarelo anda com as setas dentro
 // de uma moldura de tijolos.
 //
@@ -63,15 +63,15 @@ let getIniState () : State = COLS / 2, ROWS / 2
 // os cantos ja vem das laterais.
 // let paredes =
 //     [ yield! [ for r in [0; ROWS - 1] do
-//                  for p in 1 .. COLS - 2 -> { k = $"p{p}-{r}"; s = "tijolo"; x = float p; y = float r; c = "parede" } ]
+//                  for p in 1 .. COLS - 2 -> { k = $"p{p}-{r}"; s = "tijolo"; x = float p; y = float r; estilo = [ Var ("cor", "#777") ] } ]
 //       yield! [ for p in [0; COLS - 1] do
-//                  for r in 0 .. ROWS - 1 -> { k = $"p{p}-{r}"; s = "tijolo"; x = float p; y = float r; c = "parede" } ] ]
+//                  for r in 0 .. ROWS - 1 -> { k = $"p{p}-{r}"; s = "tijolo"; x = float p; y = float r; estilo = [ Var ("cor", "#777") ] } ] ]
 
 let paredes =
     [ yield! [ for r, s in [0, "chevron-c"; ROWS - 1, "chevron-b"] do
-                 for p in 1 .. COLS - 2 -> { k = $"p{p}-{r}"; s = s; x = float p; y = float r; c = "parede" } ]
+                 for p in 1 .. COLS - 2 -> { k = $"p{p}-{r}"; s = s; x = float p; y = float r; estilo = [ Var ("cor", "#777") ] } ]
       yield! [ for p, s in [0, "chevron-e"; COLS - 1, "chevron-d"] do
-                 for r in 1 .. ROWS - 2 -> { k = $"p{p}-{r}"; s = s; x = float p; y = float r; c = "parede" } ] ]
+                 for r in 1 .. ROWS - 2 -> { k = $"p{p}-{r}"; s = s; x = float p; y = float r; estilo = [ Var ("cor", "#777") ] } ] ]
 
 // Mare: o bloco boia e tudo abaixo dele e' fluido (superficie, corpo). O nivel
 // sai do `y` do estado. `mutable`: troque por ALT+ENTER e aperte uma seta —
@@ -81,10 +81,10 @@ let mutable fluido = "lava-topo", "lava"
 let mar y =
     [ for r in y + 1 .. ROWS - 2 do
         for c in 1 .. COLS - 2 ->
-            { k = $"m{c}-{r}"; s = (if r = y + 1 then fst else snd) fluido; x = float c; y = float r; c = "" } ]
+            { k = $"m{c}-{r}"; s = (if r = y + 1 then fst else snd) fluido; x = float c; y = float r; estilo = [] } ]
 
 let view ((x, y): State) _dispatch =
-    apply (mar y @ { k = "q"; s = "bicolor"; x = float x; y = float y; c = "ouro" } :: paredes)
+    apply (mar y @ { k = "q"; s = "bicolor"; x = float x; y = float y; estilo = [] } :: paredes)
 
 
 Program.mkProgram
@@ -92,9 +92,9 @@ Program.mkProgram
     (fun msg s -> update msg s, Cmd.none)
     view
 |> Program.withSubscription (fun _state ->
-    [ ["teclado"], fun dispatch ->
+    [ (["teclado"], fun dispatch ->
         // onEvent devolve o IDisposable REAL da inscricao — encaixa direto
-        onEvent dispatch ])
+        onEvent dispatch )])
 |> Program.run
 
 

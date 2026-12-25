@@ -9,7 +9,7 @@ open SvgCliente
 
 let COLS = 10
 
-// init: so a declaracao da cena. Desenho em assets/sprite.svg, cores e
+// init: so a declaracao da cena. Desenho em assets/sprite.svg, fundo e
 // transicao em assets/tema.css — os dois sao deste script, nao da Bancada.
 let cena =
     { viewBox = $"0 0 {COLS} 1"
@@ -21,10 +21,10 @@ init cena
 
 let mutable x = COLS / 2
 
-// apply: posicoes e classes. As paredes vao em todo frame: apply e' a lista completa.
+// apply: posicoes e estilos. As paredes vao em todo frame: apply e' a lista completa.
 let desenha () =
-    apply ({ k = "q"; s = "quadrado"; x = float x; y = 0.; c = "ouro" }
-           :: [ for p in [0; COLS - 1] -> { k = $"p{p}"; s = "tijolo"; x = float p; y = 0.; c = "parede" } ])
+    apply ({ k = "q"; s = "quadrado"; x = float x; y = 0.; estilo = [ Var ("cor", "gold") ] }
+           :: [ for p in [0; COLS - 1] -> { k = $"p{p}"; s = "tijolo"; x = float p; y = 0.; estilo = [ Var ("cor", "#777") ] } ])
 
 // `sub` e' o IDisposable da inscricao: rode sub.Dispose () antes de reenviar
 // este bloco, senao ficam dois handlers e cada seta anda duas casas
@@ -36,8 +36,9 @@ let sub = onEvent (function
 desenha ()
 
 // ---- RDD, com o quadrado na tela:
-// 1. edite e salve assets/tema.css (ex.: .ouro { --cor: deepskyblue; }):
-//    a cor muda sem recarregar nada.
+// 1. edite e salve assets/tema.css (ex.: background: #234 no body): o fundo
+//    muda sem recarregar nada. A cor do quadrado e' daqui: troque o Var em
+//    `desenha` e reenvie `desenha` e `sub`.
 // 2. edite e salve assets/sprite.svg (ex.: rx=".5" no quadrado): o desenho muda.
 // 3. sobrescreva um simbolo do arquivo pelo fsi, sem tocar no arquivo:
 // init { cena with simbolos = [ { id = "quadrado"; svg = "<circle cx='.5' cy='.5' r='.42' fill='var(--cor)'/>" } ] }

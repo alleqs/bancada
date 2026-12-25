@@ -24,9 +24,23 @@ type Cena =
       css: string list         // folhas de estilo, relativas a assets
       simbolos: Simbolo list }
 
-/// Instancia de um simbolo. `k` e' a identidade estavel entre frames; `c` e'
-/// a classe CSS (o tema.css decide o que ela significa: cor, borda...).
-type Item = { k: string; s: string; x: float; y: float; c: string }
+/// Estilo de um item. Chega ao desenho por HERANCA: um valor escrito dentro do
+/// <symbol> (fill="gold") vence o do item. Para o item mandar, o simbolo usa
+/// var(--cor, inherit): aceita Var e Fill/Stroke, e Var vence (tabela no README).
+type Estilo =
+    | Fill of string
+    | Stroke of string
+    | StrokeWidth of float
+    | Opacity of float
+    /// variavel CSS, sem os hifens: Var ("cor", "tomato") -> --cor: tomato
+    | Var of nome: string * valor: string
+    /// classe do tema.css: animacoes e temas
+    | Classe of string
+    /// saida de emergencia: qualquer propriedade CSS (menos transform, que e' a posicao)
+    | Css of propriedade: string * valor: string
+
+/// Instancia de um simbolo. `k` e' a identidade estavel entre frames.
+type Item = { k: string; s: string; x: float; y: float; estilo: Estilo list }
 
 let PORT =
     match Environment.GetEnvironmentVariable "SVG_PORT" with
@@ -52,7 +66,7 @@ let private ler (r: StreamReader) =
                 let usos =
                     [ for u in raiz.GetProperty("usos").EnumerateArray() ->
                         let p (n: string) = u.GetProperty(n).ToString()
-                        sprintf "%-28s classe=%-6s bbox=%-5s --cor=%s" (p "href") (p "classe") (p "bbox") (p "cor") ]
+                        sprintf "%-28s classe=%-6s bbox=%-5s --cor=%s estilo=[%s]" (p "href") (p "classe") (p "bbox") (p "cor") (p "estilo") ]
                     |> String.concat "\n"
                 for h in lock trava (fun () -> let a = sondas.ToArray() in sondas.Clear(); a) do h usos
             | _ -> ()
@@ -90,8 +104,28 @@ let init (c: Cena) =
     ultimoInit <- Some s
     envia s
 
+/// Classes e texto CSS de uma lista de estilos. `string` de float e' invariante:
+/// 0.8 nunca vira "0,8" numa maquina em pt-BR.
+let private traduzir (estilos: Estilo list) =
+    let classes = estilos |> List.choose (function Classe c -> Some c | _ -> None)
+    let css =
+        estilos |> List.choose (function
+            | Fill v         -> Some $"fill: {v}"
+            | Stroke v       -> Some $"stroke: {v}"
+            | StrokeWidth v  -> Some ("stroke-width: " + string v)
+            | Opacity v      -> Some ("opacity: " + string v)
+            | Var (nome, v)  -> Some $"--{nome}: {v}"
+            | Css (prop, v)  -> Some $"{prop}: {v}"
+            | Classe _       -> None)
+    String.concat " " classes, String.concat "; " css
+
 /// Lista COMPLETA dos itens visiveis; o host faz o diff por chave.
-let apply (itens: Item list) = envia (JsonSerializer.Serialize {| t = "apply"; itens = itens |})
+let apply (itens: Item list) =
+    let itens =
+        [ for i in itens ->
+            let c, st = traduzir i.estilo
+            {| k = i.k; s = i.s; x = i.x; y = i.y; c = c; st = st |} ]
+    envia (JsonSerializer.Serialize {| t = "apply"; itens = itens |})
 
 /// Teclas brutas (nomes do JS: "ArrowLeft", "ArrowRight", " "...). Devolve o
 /// IDisposable da inscricao.

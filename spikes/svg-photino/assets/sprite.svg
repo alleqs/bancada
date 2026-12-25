@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg">
   <!-- Tileset do jogo. Cada symbol e' desenhado numa casa unitaria.
-       Cor fixa, ou var() onde ela varia por item: a classe do item, no
-       tema.css, define a variavel.
-       Pattern e gradiente usam cor fixa: neles a classe do item nao chega.
+       Cor fixa, ou var(..., inherit) onde ela varia por item: aceita tanto
+       Var quanto Fill/Stroke do script. Sem estilo no item, o preenchimento
+       sai preto e o traco nao aparece.
+       Pattern e gradiente usam cor fixa: neles o estilo do item nao chega.
        ATENCAO: comentario XML nao pode conter dois hifens seguidos; se
        contiver, o arquivo e' recusado e o terminal do host mostra o erro. -->
   <defs>
@@ -52,14 +53,14 @@
       </g>
     </pattern>
 
-    <path id="chevron" d="M1 0 L.5 .5 L1 1" fill="none" stroke="var(--cor, gray)"
+    <path id="chevron" d="M1 0 L.5 .5 L1 1" fill="none" stroke="var(--cor, inherit)"
       stroke-width=".12" stroke-linejoin="round"/>
   </defs>
   <symbol id="quadrado" viewBox="0 0 1 1">
-    <rect x=".05" y=".05" width=".9" height=".9" rx=".15" fill="var(--cor, gold)"/>
+    <rect x=".05" y=".05" width=".9" height=".9" rx=".15" fill="var(--cor, inherit)"/>
   </symbol>
   <symbol id="tijolo" viewBox="0 0 1 1">
-    <rect width="1" height="1" fill="var(--cor, gray)"/>
+    <rect width="1" height="1" fill="var(--cor, inherit)"/>
     <path d="M0 .5H1M.5 0V.5M.25 .5V1M.75 .5V1" stroke="#0006" stroke-width=".06"/>
   </symbol>
   <symbol id="bicolor" viewBox="0 0 1 1">

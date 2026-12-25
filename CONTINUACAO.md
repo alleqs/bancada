@@ -121,6 +121,7 @@ bateria; um script vazio levou 11,9 s, em vez de ~1 s. Checagem rápida:
   `0.2.0`, para os jogos não dependerem de `#load` por caminho relativo.
 - **Moho Pro 12:** testar se exporta sequência de SVG (File > Export); senão,
   `moho2svg` ou script Lua. Desenhar o ciclo de caminhada no lugar.
-- Regras já decididas: cor fixa no `sprite.svg` quando necessário; `tema.css`
+- Regras já decididas: cor fixa no `sprite.svg` quando necessário; cor por item
+  com `var(--cor, inherit)` no símbolo e `estilo` no script; `tema.css`
   só para temas e estilos globais; rotação dentro do símbolo (não por classe);
   pattern/gradiente só funcionam porque o sprite é embutido na página.
