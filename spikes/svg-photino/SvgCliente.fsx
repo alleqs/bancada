@@ -19,6 +19,9 @@ type Simbolo = { id: string; svg: string }
 /// `assets` (caminho absoluto) e vigia a pasta.
 type Cena =
     { viewBox: string
+      /// pixels por unidade do viewBox: fixa o tamanho do SVG e da janela
+      /// (24 x 13.5 com bloco 48 = 1152x648). 0 = a cena se ajusta a janela
+      bloco: int
       assets: string           // pasta servida como app://localhost/assets/
       sprite: string           // arquivo de <symbol>, relativo a assets ("" = nenhum)
       css: string list         // folhas de estilo, relativas a assets
@@ -99,7 +102,7 @@ let private envia (s: string) =
 /// Declara (ou redeclara) a cena inteira. Reenviar com outros `simbolos`
 /// troca o desenho de todas as instancias, sem frame novo.
 let init (c: Cena) =
-    let s = JsonSerializer.Serialize {| t = "init"; viewBox = c.viewBox; assets = c.assets; sprite = c.sprite
+    let s = JsonSerializer.Serialize {| t = "init"; viewBox = c.viewBox; bloco = c.bloco; assets = c.assets; sprite = c.sprite
                                         css = c.css; simbolos = c.simbolos |}
     ultimoInit <- Some s
     envia s

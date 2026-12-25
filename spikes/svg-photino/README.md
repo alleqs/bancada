@@ -39,7 +39,7 @@ serve e vigia essa pasta, sem saber o que tem nela.
 ## Contrato
 
 ```fsharp
-init { viewBox = "0 0 10 1"; assets = "/abs/assets"; sprite = "sprite.svg"
+init { viewBox = "0 0 10 1"; bloco = 0; assets = "/abs/assets"; sprite = "sprite.svg"
        css = [ "tema.css" ]; simbolos = [] }                 // declaração completa da cena
 apply [ { k = "q"; s = "quadrado"; x = 5.; y = 0.; estilo = [ Var ("cor", "gold") ] } ]   // TODOS os itens visíveis
 let sub = onEvent (fun tecla -> ...)                          // "ArrowLeft", "ArrowRight"...
@@ -49,6 +49,14 @@ let sub = onEvent (fun tecla -> ...)                          // "ArrowLeft", "A
   novo, muta o existente, remove o que sumiu. Cada `apply` é autossuficiente,
   então descartar um (a conflation em `requestAnimationFrame`) não corrompe a
   cena. Deltas ("adicione o 42") quebrariam com conflation.
+- **`bloco` é o tamanho da casa em pixels.** Com `viewBox = "0 0 24 13.5"` e
+  `bloco = 48`, o SVG mede 1152x648 e o host ajusta a janela a ele, a cada
+  `init`. Com `0`, a cena se estica até a janela, sem distorcer.
+  **O tiling vence o ajuste** [medido no Pop!_OS 22.04: a janela ficou em
+  960x951]: o SVG mantém a escala, mas é cortado. No 22.04 o tiling não é por
+  workspace; a saída é deixar só esta janela flutuante, com Super+G ou, de vez,
+  com `{ "title": "^Bancada SVG" }` na lista `float` de
+  `~/.config/pop-shell/config.json` (recarregar: Alt+F2, `r`).
 - **`estilo` é uma lista de casos fechados** (`Fill`, `Stroke`, `StrokeWidth`,
   `Opacity`, `Var`, `Classe`), que o cliente traduz para `style` e `class` do
   `<use>`. `Css (propriedade, valor)` é a saída de emergência; `transform` não

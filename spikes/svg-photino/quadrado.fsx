@@ -13,6 +13,7 @@ let COLS = 10
 // transicao em assets/tema.css — os dois sao deste script, nao da Bancada.
 let cena =
     { viewBox = $"0 0 {COLS} 1"
+      bloco = 0                // ajusta a cena a janela
       assets = System.IO.Path.Combine(__SOURCE_DIRECTORY__, "assets")
       sprite = "sprite.svg"
       css = [ "tema.css" ]

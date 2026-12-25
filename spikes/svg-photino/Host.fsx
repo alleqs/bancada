@@ -100,6 +100,19 @@ let private vigiarAssets pasta =
             | ".svg" -> paraJs """{"t":"recarrega-sprite"}"""; printfn "%s: simbolos recarregados" nome
             | _ -> ()) :> IDisposable)
 
+// ---- tamanho ----
+/// `bloco` > 0 no init: a area util da janela fica do tamanho exato da cena.
+/// Com o tiling ligado quem manda e' o gerenciador de janelas (ver README)
+let private ajustarJanela (init: JsonElement) =
+    match init.TryGetProperty "bloco", init.TryGetProperty "viewBox" with
+    | (true, b), (true, vb) when b.GetInt32() > 0 ->
+        let n = vb.GetString().Split([| ' '; ',' |], StringSplitOptions.RemoveEmptyEntries)
+        let px (s: string) = Double.Parse(s, Globalization.CultureInfo.InvariantCulture) * float (b.GetInt32()) |> ceil |> int
+        let w, h = px n[2], px n[3]
+        janela.Invoke(fun () -> janela.SetSize(w, h) |> ignore) |> ignore
+        printfn "cena: %dx%d px" w h
+    | _ -> ()
+
 // ---- socket ----
 let private atender (tcp: TcpClient) =
     printfn "cliente conectado"
@@ -115,6 +128,7 @@ let private atender (tcp: TcpClient) =
                 match raiz.GetProperty("t").GetString() with
                 | "init" ->
                     ultimoInit <- Some linha
+                    ajustarJanela raiz
                     match raiz.TryGetProperty "assets" with
                     | true, a when a.ValueKind = JsonValueKind.String && assets <> Some (a.GetString()) ->
                         assets <- Some (a.GetString())

@@ -33,6 +33,7 @@ let mutable update: (Msg -> State -> State) = fun _ _ -> failwith "TODO: ainda p
 
 let cena =
     { viewBox = $"0 0 {COLS} {ROWS}"
+      bloco = 0                // ajusta a cena a janela
       assets = System.IO.Path.Combine(__SOURCE_DIRECTORY__, "assets")
       sprite = "sprite.svg"
       css = [ "tema.css" ]

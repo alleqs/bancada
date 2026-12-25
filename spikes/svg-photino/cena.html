@@ -6,6 +6,9 @@
   /* so o esqueleto; cores e estilos "macro" vem do tema.css do script */
   html, body { margin: 0; height: 100%; overflow: hidden; }
   svg  { width: 100%; height: 100%; display: block; }
+  /* bloco > 0: o SVG tem tamanho proprio, em px, e fica no centro. Janela menor
+     (tiling) corta a direita e embaixo; nunca muda a escala */
+  body.fixo { display: grid; place-content: safe center; }
 </style>
 </head>
 <body>
@@ -64,6 +67,10 @@ const recarregarCss = () => {
 
 function init(m) {
   if (m.viewBox) cena.setAttribute('viewBox', m.viewBox);
+  const { width, height } = cena.viewBox.baseVal, fixo = m.bloco > 0;
+  document.body.classList.toggle('fixo', fixo);
+  cena.style.width  = fixo ? `${width * m.bloco}px` : '';      // '' volta aos 100%
+  cena.style.height = fixo ? `${height * m.bloco}px` : '';
   if (sprite !== (m.sprite || null) || pasta !== m.assets) {   // so busca se mudou
     sprite = m.sprite || null; pasta = m.assets;
     embutirSprite();
