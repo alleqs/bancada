@@ -96,23 +96,27 @@ function init(m) {
 
 // apply: lista COMPLETA dos itens visiveis, com chave; diff por chave.
 // Cada apply e' autossuficiente: descartar um (conflation) nao corrompe a cena.
+// A ordem da lista e' a de desenho (o ultimo fica na frente), tambem para itens que
+// ja existiam. So move o no' fora do lugar: mover reinicia a animacao CSS dele. Por
+// isso os ausentes saem antes, senao empurrariam os vizinhos.
 function aplicar(m) {
-  const vistos = new Set();
+  const vistos = new Set(m.itens.map(it => it.k));
+  for (const [k, u] of nos) if (!vistos.has(k)) { u.remove(); nos.delete(k); }
+  let vez = itens.firstChild;                                  // quem ocupa a posicao da vez
   for (const it of m.itens) {
     let u = nos.get(it.k);
     if (!u) {
       u = document.createElementNS(NS, 'use');
       u.setAttribute('width', 1); u.setAttribute('height', 1);
-      itens.appendChild(u); nos.set(it.k, u);
+      nos.set(it.k, u);
     }
+    if (u === vez) vez = vez.nextSibling; else itens.insertBefore(u, vez);
     const href = '#' + it.s;
     if (u.getAttribute('href') !== href) u.setAttribute('href', href);
     u.setAttribute('class', it.c || '');                       // definida no tema.css
     u.style.cssText = it.st || '';                             // substitui tudo: o que saiu da lista some
     u.style.transform = `translate(${it.x}px, ${it.y}px)`;     // px = unidade do viewBox; DEPOIS do cssText, que a apagaria
-    vistos.add(it.k);
   }
-  for (const [k, u] of nos) if (!vistos.has(k)) { u.remove(); nos.delete(k); }
 }
 
 // conflation no ritmo do compositor: so o ultimo apply, no proximo frame
